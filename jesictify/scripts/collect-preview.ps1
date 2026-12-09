@@ -2,8 +2,8 @@
 # latest chart, so the page's LP player can play the current #1.
 #   - Search uses the default (US) storefront: the iTunes Store has no Korean storefront
 #     (country=KR returns nothing), but it indexes Korean names, e.g. "IVE" for the Korean name.
-#   - Results are cached in data/previews.csv; a song is looked up only once
-#     (songs with no match are retried after 12 hours).
+#   - Results are cached in data/previews.csv; a found song is looked up only once
+#     (songs with no match are retried on every run).
 #   - Wrong match? Add a row to config/preview-overrides.csv: artist,title,track_id
 #     (track_id = the number at the end of the Apple Music song link).
 #   - Apple requires previews to be shown with a link to the song (track_view_url is stored).
@@ -18,10 +18,10 @@ $PreviewCsv  = Join-Path $DataDir 'previews.csv'
 $OverrideCsv = Join-Path $Root 'config\preview-overrides.csv'
 
 # The search API is flaky: it sometimes answers 502 or an empty result for a query that
-# works a moment later, so up to 3 tries; an empty answer after 3 tries counts as "no match".
+# works a moment later, so up to 4 tries; an empty answer after 4 tries counts as "no match".
 function Get-Itunes([string]$Url) {
     $last = $null
-    for ($try = 1; $try -le 3; $try++) {
+    for ($try = 1; $try -le 4; $try++) {
         try {
             $resp = Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 25 -UserAgent 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Jesictify/1.0'
             $bytes = New-Object byte[] $resp.RawContentStream.Length
@@ -30,7 +30,7 @@ function Get-Itunes([string]$Url) {
             $last = [System.Text.Encoding]::UTF8.GetString($bytes) | ConvertFrom-Json
             if ($last.resultCount -gt 0) { return $last }
         } catch {
-            if ($try -eq 3) { Write-Log "WARN preview: request failed ($($_.Exception.Message))"; return $null }
+            if ($try -eq 4) { Write-Log "WARN preview: request failed ($($_.Exception.Message))"; return $null }
         }
         Start-Sleep -Seconds (3 * $try)
     }
@@ -76,10 +76,9 @@ foreach ($e in $songs) {
         if ($t) { $cache[$k] = To-Row $e $t 'manual'; $changed++ }
         continue
     }
-    if ($old) {
-        if ($old.match -ne 'none') { continue }
-        try { if (([DateTimeOffset]::Now - [DateTimeOffset]::Parse($old.checked_at)).TotalHours -lt 12) { continue } } catch {}
-    }
+    # found songs are never looked up again; "none" is retried on every run
+    # (the search API often answers empty for a song it finds a minute later)
+    if ($old -and $old.match -ne 'none') { continue }
 
     $artist = Clean-Keyword $e.artist
     $title  = Clean-Keyword $e.title

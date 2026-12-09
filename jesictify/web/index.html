@@ -56,20 +56,55 @@
   .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(245,196,81,.16); color: var(--warn); margin-top: 6px; }
   .badge.live { background: var(--accent-soft); color: var(--accent); }
 
-  /* ---------- hero ---------- */
+  /* ---------- hero: LP player ---------- */
   .hero {
-    padding: 72px 28px 24px;
+    padding: 48px 28px 28px;
     background: linear-gradient(180deg, #1c7a43 0%, #145a33 45%, var(--bg) 100%);
-    display: flex; align-items: flex-end; gap: 24px;
+    display: flex; align-items: center; gap: 36px;
   }
-  .hero-art { width: 188px; height: 188px; border-radius: 6px; flex: none; box-shadow: 0 8px 40px rgba(0,0,0,.5);
-    background: linear-gradient(135deg, #1fd463 0%, #0e7a3a 100%); display: grid; place-items: center; }
-  .hero-art svg { width: 96px; height: 96px; }
-  .hero-k { font-size: 12.5px; font-weight: 700; }
-  .hero h1 { margin: 6px 0 10px; font-size: clamp(32px, 5.4vw, 72px); line-height: 1; letter-spacing: -0.04em; font-weight: 900; }
-  .hero-meta { color: rgba(255,255,255,.82); font-size: 13.5px; overflow-wrap: anywhere; }
-  .hero > div:last-child { min-width: 0; }
+  .hero-k { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; }
+  .hero h1 { margin: 6px 0 6px; font-size: clamp(28px, 4.4vw, 60px); line-height: 1.05; letter-spacing: -0.04em; font-weight: 900; overflow-wrap: anywhere; }
+  .hero-meta { color: rgba(255,255,255,.82); font-size: 13px; overflow-wrap: anywhere; margin-top: 14px; }
   .hero-meta b { color: #fff; }
+  .hero-meta a { color: #fff; font-weight: 700; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.45); }
+  .hero-meta a:hover { border-bottom-color: #fff; }
+  .np { min-width: 0; flex: 1; }
+  .np-artist { font-size: 17px; font-weight: 700; color: rgba(255,255,255,.9); }
+
+  .deck { --size: 260px; position: relative; width: calc(var(--size) + 56px); height: var(--size); flex: none; }
+  .vinyl {
+    position: absolute; left: 0; top: 0; width: var(--size); height: var(--size); border-radius: 50%; cursor: pointer;
+    background:
+      radial-gradient(circle, transparent 0 17%, #0b0b0b 17% 18.5%, transparent 18.5%),
+      repeating-radial-gradient(circle, #121212 0 1.6px, #1d1d1d 1.6px 3px),
+      #111;
+    box-shadow: 0 14px 44px rgba(0,0,0,.6), inset 0 0 0 7px #0a0a0a;
+    animation: spin 1.8s linear infinite; animation-play-state: paused;   /* 33 1/3 rpm */
+  }
+  .deck.playing .vinyl { animation-play-state: running; }
+  .label { position: absolute; inset: 31%; border-radius: 50%; overflow: hidden; background: var(--accent); box-shadow: 0 0 0 3px #0b0b0b; }
+  .label img, .label .ph { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; font-weight: 900; font-size: 30px; }
+  .spindle { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #d9d9d9; box-shadow: 0 0 0 3px #111; }
+  .sheen { position: absolute; left: 0; top: 0; width: var(--size); height: var(--size); border-radius: 50%; pointer-events: none;
+    background: conic-gradient(from 20deg, transparent 0 8%, rgba(255,255,255,.10) 13%, transparent 19% 52%, rgba(255,255,255,.08) 60%, transparent 67%); }
+  .tonearm { position: absolute; right: 0; top: -6px; width: 96px; height: 200px; pointer-events: none;
+    transform-origin: 72px 26px; transform: rotate(-24deg); transition: transform .9s cubic-bezier(.3,.7,.3,1); }
+  .deck.playing .tonearm { transform: rotate(4deg); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .vinyl { animation: none; } .tonearm { transition: none; } }
+
+  .controls { display: flex; align-items: center; gap: 16px; margin-top: 18px; max-width: 520px; }
+  .play { width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--accent); color: #000; cursor: pointer; flex: none;
+    display: grid; place-items: center; box-shadow: 0 8px 24px rgba(0,0,0,.35); transition: transform .12s, background .12s; }
+  .play:hover { transform: scale(1.06); background: #3be37b; }
+  .play:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .play:disabled { background: #5a5a5a; cursor: not-allowed; transform: none; }
+  .play svg { width: 24px; height: 24px; }
+  .prog { flex: 1; min-width: 0; }
+  .prog-bar { position: relative; height: 4px; background: rgba(255,255,255,.25); border-radius: 2px; cursor: pointer; }
+  .prog-bar > i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #fff; border-radius: 2px; }
+  .prog-bar:hover > i { background: var(--accent); }
+  .prog-t { display: flex; justify-content: space-between; font-size: 11.5px; color: rgba(255,255,255,.75); margin-top: 6px; font-variant-numeric: tabular-nums; }
 
   .content { padding: 8px 28px 32px; }
   .notice { background: rgba(245,196,81,.10); color: var(--warn); border-radius: 6px; padding: 9px 12px; font-size: 13px; margin: 8px 0 18px; }
@@ -161,9 +196,9 @@
     .nav .lbl { display: none; }
     .main, .now { border-radius: 0; }
     .now { position: static; height: auto; }
-    .hero { padding: 40px 16px 20px; }
-    .hero-art { width: 120px; height: 120px; }
-    .hero-art svg { width: 60px; height: 60px; }
+    .hero { padding: 32px 16px 20px; gap: 24px; }
+    .deck { --size: 200px; }
+    .tonearm { width: 76px; height: 158px; transform-origin: 57px 21px; }
     .content { padding: 8px 16px 24px; }
     .now-art { max-width: 280px; margin: 0 auto; }
   }
@@ -171,7 +206,9 @@
     .cards { grid-template-columns: minmax(0, 1fr); }
     .c-search { display: none; }
     .c-score { width: 92px; }
-    .hero { flex-direction: column; align-items: flex-start; }
+    .hero { flex-direction: column; align-items: center; text-align: center; }
+    .controls { margin-left: auto; margin-right: auto; }
+    .deck { --size: 220px; }
     .nav { display: none; }
   }
 </style>
@@ -205,14 +242,35 @@
 
   <!-- main -->
   <main class="main" id="top">
-    <header class="hero">
-      <div class="hero-art" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"><path d="M5 18v-3M10 18v-7M15 18V8M20 18V5"/></svg>
+    <header class="hero" aria-label="실시간 1위 곡 미리듣기">
+      <div class="deck" id="deck">
+        <div class="vinyl" id="vinyl" role="button" tabindex="-1" aria-hidden="true">
+          <div class="label" id="lpLabel"></div>
+          <div class="spindle"></div>
+        </div>
+        <div class="sheen" aria-hidden="true"></div>
+        <svg class="tonearm" viewBox="0 0 96 200" aria-hidden="true">
+          <circle cx="72" cy="26" r="15" fill="#2b2b2b" stroke="#4a4a4a" stroke-width="2"/>
+          <circle cx="72" cy="26" r="5" fill="#9a9a9a"/>
+          <path d="M72 26 L70 150 L44 178" fill="none" stroke="#cfcfcf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="30" y="172" width="22" height="13" rx="3" transform="rotate(-42 41 178)" fill="#e6e6e6"/>
+        </svg>
       </div>
-      <div>
-        <div class="hero-k">실시간 차트 · Hanteo</div>
-        <h1>실시간 TOP 20</h1>
-        <div class="hero-meta"><b>Jesictify</b> · 집계 기준 <b id="chartTime">-</b> (KST) · <span id="trackCount">0</span>곡</div>
+      <div class="np">
+        <div class="hero-k">NOW PLAYING · 실시간 1위</div>
+        <h1 id="npTitle">-</h1>
+        <div class="np-artist" id="npArtist"></div>
+        <div class="controls">
+          <button class="play" id="playBtn" type="button" aria-label="1위 곡 미리듣기 재생" disabled>
+            <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <div class="prog">
+            <div class="prog-bar" id="progBar" role="slider" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><i id="progFill"></i></div>
+            <div class="prog-t"><span id="tCur">0:00</span><span id="tDur">0:30</span></div>
+          </div>
+        </div>
+        <div class="hero-meta" id="npMeta"></div>
+        <div class="hero-meta">실시간 차트 · Hanteo · 집계 기준 <b id="chartTime">-</b> (KST) · <span id="trackCount">0</span>곡</div>
       </div>
     </header>
 
@@ -237,6 +295,7 @@
         음원 순위: 한터차트 실시간 음원차트 (hanteochart.com) · 음원 지수 = 한터 디지털 지수<br>
         검색량: 네이버 데이터랩 검색어 트렌드 (NAVER API HUB, 일간, 최근 30일) · 기준 검색어(아이유) 30일 평균 = 100인 상대값이며 절대 검색 횟수가 아닙니다 · 최신값은 어제<br>
         곡 검색어는 "가수 곡명"입니다 (With, BAD처럼 곡명만으로는 다른 뜻과 섞이기 때문)<br>
+        LP 미리듣기: Apple(iTunes) 30초 미리듣기 · 1위 곡을 "가수 곡명"으로 자동 검색해 연결 · 음원 파일은 저장하지 않습니다<br>
         분석용 데이터: <code>data/eumwon-daily.json</code>, <code>data/*.csv</code>
       </footer>
     </div>
@@ -299,6 +358,61 @@
     $('sampleNotice').hidden = false;
     $('sampleNotice').innerHTML = '검색 관심도는 현재 <b>샘플 데이터</b>입니다. 네이버 데이터랩 수집이 시작되면 실제 값으로 교체됩니다.';
   }
+
+  // ---------- LP player: #1 song, Apple 30-second preview ----------
+  (function lpPlayer() {
+    const e = entries[0];
+    const p = (D.previews || []).find((x) => x.artist === e.artist && x.title === e.title);
+    const deck = $('deck'), btn = $('playBtn'), fill = $('progFill'), bar = $('progBar');
+    $('npTitle').textContent = e.title;
+    $('npArtist').textContent = e.artist;
+    $('lpLabel').innerHTML = coverHtml(e, 'lbl-img').replace('loading="lazy" ', '');
+    const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    const icon = (playing) => { $('playIcon').innerHTML = playing ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>'; };
+
+    if (!p || !p.preview_url) {
+      $('npMeta').textContent = '이 곡의 미리듣기를 찾지 못했습니다 · 다음 수집 때 다시 찾습니다';
+      return;
+    }
+    const matchNote = p.match === 'exact' ? '' : ` · Apple 매칭: ${esc(p.artist_name)} – ${esc(p.track_name)}`;
+    $('npMeta').innerHTML = `30초 미리듣기 · <a href="${esc(p.track_view_url)}" target="_blank" rel="noopener">Apple Music에서 전곡 듣기</a>${matchNote}`;
+
+    const audio = new Audio();
+    audio.preload = 'none';
+    audio.src = p.preview_url;
+    btn.disabled = false;
+
+    const setPlaying = (on) => {
+      deck.classList.toggle('playing', on);
+      icon(on);
+      btn.setAttribute('aria-label', on ? '일시정지' : '1위 곡 미리듣기 재생');
+    };
+    const toggle = () => {
+      if (audio.paused) {
+        audio.play().catch(() => { $('npMeta').innerHTML += ' · <b>재생할 수 없습니다</b>'; setPlaying(false); });
+      } else {
+        audio.pause();
+      }
+    };
+    btn.addEventListener('click', toggle);
+    $('vinyl').addEventListener('click', toggle);
+    audio.addEventListener('play', () => setPlaying(true));
+    audio.addEventListener('pause', () => setPlaying(false));
+    audio.addEventListener('ended', () => { setPlaying(false); audio.currentTime = 0; fill.style.width = '0%'; $('tCur').textContent = '0:00'; });
+    audio.addEventListener('loadedmetadata', () => { if (isFinite(audio.duration)) { $('tDur').textContent = mmss(audio.duration); bar.setAttribute('aria-valuemax', Math.round(audio.duration)); } });
+    audio.addEventListener('timeupdate', () => {
+      const d = isFinite(audio.duration) && audio.duration ? audio.duration : 30;
+      fill.style.width = (audio.currentTime / d * 100).toFixed(2) + '%';
+      $('tCur').textContent = mmss(audio.currentTime);
+      bar.setAttribute('aria-valuenow', Math.round(audio.currentTime));
+    });
+    bar.addEventListener('click', (ev) => {
+      const d = isFinite(audio.duration) && audio.duration ? audio.duration : 0;
+      if (!d) return;
+      const rc = bar.getBoundingClientRect();
+      audio.currentTime = Math.max(0, Math.min(1, (ev.clientX - rc.left) / rc.width)) * d;
+    });
+  })();
 
   // highlight cards
   const top = entries[0];

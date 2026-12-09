@@ -32,6 +32,15 @@ $trendRows = @($trends | Sort-Object target_type, artist, title, date | ForEach-
 
 $trendSources = @($trends | Select-Object -ExpandProperty source -Unique)
 
+# Apple 30s previews (scripts/collect-preview.ps1) for songs in the latest chart -> LP player
+$previewMap = @{}
+$previewCsv = Join-Path $DataDir 'previews.csv'
+foreach ($p in @(Read-CsvSafe $previewCsv)) { if ($p.preview_url) { $previewMap["$($p.artist)|$($p.title)"] = $p } }
+$previews = @($latest | ForEach-Object { $previewMap["$($_.artist)|$($_.title)"] } | Where-Object { $_ } | ForEach-Object {
+    [ordered]@{ artist = $_.artist; title = $_.title; match = $_.match; track_name = $_.track_name; artist_name = $_.artist_name
+        preview_url = $_.preview_url; artwork_url = $_.artwork_url; track_view_url = $_.track_view_url }
+})
+
 $dataset = [ordered]@{
     meta = [ordered]@{
         name           = 'Eumwon Daily'
@@ -48,6 +57,7 @@ $dataset = [ordered]@{
     chart_history = $history
     artists       = @($artists)
     search_trends = $trendRows
+    previews      = $previews
 }
 
 $json = $dataset | ConvertTo-Json -Depth 6 -Compress
